@@ -15,10 +15,17 @@ cuenta ni saldo tiene valor económico.
 | Archivo | Contenido |
 |---|---|
 | `INSTRUCTIVO.md` | Este documento |
+| `enlaces.txt` | Enlaces al repositorio del código fuente y al contrato desplegado en Arbitrum Sepolia |
 | `codigo-fuente-entrega-4.zip` | Código fuente del prototipo (repositorio en la etiqueta `entrega-4`) |
 | `cuentas-demo.sepolia.txt` | Claves privadas de las 8 cuentas de miembro y las 3 de proveedor de la demo (solo testnet) |
 | `qr.sepolia.html` | Las mismas claves de miembro como códigos QR, para importarlas en la app desde la cámara |
 | `Demo.mp4` | Video de la demo: una cuestión de punta a punta en Arbitrum Sepolia |
+
+Enlaces:
+
+- Repositorio: <https://github.com/NASQWERTY/thesis>
+- Contrato desplegado en Arbitrum Sepolia: `0x6DAAb6C81C0a59a32E790C41EC0e6d4eB5822de2`
+  (<https://sepolia.arbiscan.io/address/0x6DAAb6C81C0a59a32E790C41EC0e6d4eB5822de2>)
 
 El código se organiza en cinco módulos:
 
@@ -68,7 +75,8 @@ En el teléfono:
 
 ## 4. Instalación (común a todas las rutas)
 
-1. Descomprima `codigo-fuente-entrega-4.zip`.
+1. Descomprima `codigo-fuente-entrega-4.zip`. También puede clonar el repositorio en la versión
+   entregada: `git clone --branch entrega-4 https://github.com/NASQWERTY/thesis.git`.
 2. Instale las dependencias de cada módulo. Desde la carpeta raíz:
 
    ```sh

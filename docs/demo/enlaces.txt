@@ -1,0 +1,5 @@
+Sistema de gobernanza en blockchain con delegación de voto para tesorerías
+Nelson Secchi
+
+Repositorio: https://github.com/NASQWERTY/thesis
+Contrato desplegado: 0x6DAAb6C81C0a59a32E790C41EC0e6d4eB5822de2 (https://sepolia.arbiscan.io/address/0x6DAAb6C81C0a59a32E790C41EC0e6d4eB5822de2)
