@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { Contract, encodeBytes32String, formatEther, getAddress, isAddress, parseEther, Wallet } from "ethers";
 import QRCode from "qrcode";
-import { connect, dataDir, hardhatAccount, type Connection, type NetworkName } from "./chain.ts";
+import { connect, dataDir, hardhatAccount, queryFilterChunked, type Connection, type NetworkName } from "./chain.ts";
 import { readMembers, readSuppliers, type MemberRow, type SupplierRow } from "./csv.ts";
 import { describeError, UserError } from "./errors.ts";
 import { CLOSE_REASONS, history } from "./history.ts";
@@ -206,7 +206,7 @@ async function list(c: Connection) {
   console.log(`  Peso total habilitado: ${await c.gov.totalWeightAt(now)}\n`);
 
   // Suppliers are a mapping on-chain: enumerate them from their registration events.
-  const events = await c.gov.queryFilter(c.gov.filters.SupplierRegistered(), c.deployment.deployBlock);
+  const events = await queryFilterChunked(c.gov, c.gov.filters.SupplierRegistered(), c.deployment.deployBlock);
   console.log(`Proveedores (${events.length})`);
   for (const ev of events) {
     const address: string = (ev as unknown as { args: [string] }).args[0];

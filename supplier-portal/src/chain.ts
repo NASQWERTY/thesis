@@ -2,9 +2,12 @@ import {
   BrowserProvider,
   Contract,
   JsonRpcProvider,
+  type ContractEventName,
   type Eip1193Provider,
+  type EventLog,
   type Interface,
   type JsonRpcSigner,
+  type Log,
 } from "ethers";
 import type { Deployment, Network } from "./config";
 import { UPLOADER_URL } from "./config";
@@ -149,4 +152,25 @@ export async function uploadFile(file: File): Promise<string> {
   const json = (await response.json()) as { cid?: string; error?: string };
   if (!response.ok || !json.cid) throw new Error(json.error ?? `Error al subir el archivo (HTTP ${response.status}).`);
   return json.cid;
+}
+
+/**
+ * `queryFilter` from `fromBlock` to the latest block, in ranges of at most LOG_RANGE blocks.
+ * Public RPCs cap the block span of one eth_getLogs call (Arbitrum Sepolia: 10 000 000 blocks,
+ * about a month at ~4 blocks per second), so one query from the deployment block stops working
+ * once the chain has moved past it.
+ */
+const LOG_RANGE = 5_000_000;
+
+export async function queryFilterChunked(
+  contract: Contract,
+  event: ContractEventName,
+  fromBlock: number,
+): Promise<Array<EventLog | Log>> {
+  const latest = await contract.runner!.provider!.getBlockNumber();
+  const logs: Array<EventLog | Log> = [];
+  for (let start = fromBlock; start <= latest; start += LOG_RANGE) {
+    logs.push(...(await contract.queryFilter(event, start, Math.min(start + LOG_RANGE - 1, latest))));
+  }
+  return logs;
 }

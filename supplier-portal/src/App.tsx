@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { decodeBytes32String, formatEther } from "ethers";
-import { connectWallet, describeError, fetchGateway, short, type Session } from "./chain";
+import { connectWallet, describeError, fetchGateway, queryFilterChunked, short, type Session } from "./chain";
 import { NETWORKS, type NetworkId } from "./config";
 import { deployments } from "./generated/deployments";
 import { IssueCard, type OpenIssue } from "./IssueCard";
@@ -115,7 +115,7 @@ export default function App() {
       setIssues(open);
 
       // My bids, from my BidSubmitted events (supplier is an indexed parameter).
-      const events = await reader.queryFilter(reader.filters.BidSubmitted(null, null, account), deployment.deployBlock);
+      const events = await queryFilterChunked(reader, reader.filters.BidSubmitted(null, null, account), deployment.deployBlock);
       const mine: MyBid[] = [];
       for (const ev of events) {
         const { issueId, bidId } = (ev as unknown as { args: { issueId: bigint; bidId: bigint } }).args;
