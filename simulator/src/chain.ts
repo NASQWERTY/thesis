@@ -1,5 +1,14 @@
 import { readFile } from "node:fs/promises";
-import { Contract, HDNodeWallet, JsonRpcProvider, Mnemonic, Wallet } from "ethers";
+import {
+  Contract,
+  HDNodeWallet,
+  JsonRpcProvider,
+  Mnemonic,
+  Wallet,
+  type ContractEventName,
+  type EventLog,
+  type Log,
+} from "ethers";
 import { UserError } from "./errors.ts";
 
 export type NetworkName = "local" | "sepolia";
@@ -92,3 +101,24 @@ export async function connect(network: NetworkName, { readOnly = false } = {}) {
 }
 
 export type Connection = Awaited<ReturnType<typeof connect>>;
+
+/**
+ * `queryFilter` from `fromBlock` to the latest block, in ranges of at most LOG_RANGE blocks.
+ * Public RPCs cap the block span of one eth_getLogs call (Arbitrum Sepolia: 10 000 000 blocks,
+ * about a month at ~4 blocks per second), so one query from the deployment block stops working
+ * once the chain has moved past it.
+ */
+export const LOG_RANGE = 5_000_000;
+
+export async function queryFilterChunked(
+  contract: Contract,
+  event: ContractEventName,
+  fromBlock: number,
+): Promise<Array<EventLog | Log>> {
+  const latest = await contract.runner!.provider!.getBlockNumber();
+  const logs: Array<EventLog | Log> = [];
+  for (let start = fromBlock; start <= latest; start += LOG_RANGE) {
+    logs.push(...(await contract.queryFilter(event, start, Math.min(start + LOG_RANGE - 1, latest))));
+  }
+  return logs;
+}

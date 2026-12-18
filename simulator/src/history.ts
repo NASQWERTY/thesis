@@ -1,7 +1,7 @@
 // Consultable history (prototype limit, spec §6): every contract event since the deployment,
 // decoded and in order. It is built from events only, like any other client would.
 import { EventLog, formatEther, getAddress } from "ethers";
-import type { Connection } from "./chain.ts";
+import { queryFilterChunked, type Connection } from "./chain.ts";
 import type { MemberRow, SupplierRow } from "./csv.ts";
 
 // Event args are dynamic: their names and types come from the ABI at runtime.
@@ -57,7 +57,7 @@ export async function history(
   };
 
   // "*" = every event of the contract; ethers decodes each log with the ABI.
-  const logs = (await c.gov.queryFilter("*", c.deployment.deployBlock)).filter(
+  const logs = (await queryFilterChunked(c.gov, "*", c.deployment.deployBlock)).filter(
     (log): log is EventLog => log instanceof EventLog,
   );
   const events = logs
